@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>每日复盘工具 · 七步半小时</title>
+<style>
+:root { color-scheme: light dark;}
+body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; margin: 0; padding: 16px; line-height: 1.65;}
+.wrap { max-width: 760px; margin: 0 auto;}
+h1 { font-size: 22px; margin: 8px 0 4px;}
+h2 { font-size: 17px; margin: 26px 0 6px;}
+.sub { opacity:.65; font-size: 13px; margin-bottom: 12px;}
+.card { border: 1px solid rgba(128,128,128,.35); border-radius: 10px; padding: 12px 14px; margin: 12px 0;}
+.step { border: 1px solid rgba(128,128,128,.35); border-radius: 10px; padding: 12px 14px; margin: 14px 0;}
+.step h2 { margin-top: 0;}
+.hint { font-size: 13px; opacity:.75; margin: 4px 0 10px;}
+label { display: block; font-size: 14px; margin: 8px 0 2px;}
+input, textarea, select { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid rgba(128,128,128,.45); border-radius: 6px; background: transparent; color: inherit;}
+textarea { min-height: 56px; resize: vertical;}
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px;}
+.verdict { font-weight: 700; margin-top: 10px;}
+.verdict span { font-weight: 400;}
+button { font: inherit; font-size: 14px; padding: 8px 14px; margin: 6px 6px 0 0; border-radius: 8px; border: 1px solid rgba(128,128,128,.5); background: rgba(128,128,128,.12); color: inherit; cursor: pointer;}
+.note { font-size: 13px; opacity:.75;}
+#out { white-space: pre-wrap; font-size: 13px;}
+@media print { button,.noprint { display: none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>每日复盘工具 · 七步半小时</h1>
+<div class="sub">思路来源：视频号「猎风超短」2026-11-30《短线必懂 看懂收盘复盘 七步半小时照着做》<br>
+原视频：<a href="https://weixin.qq.com/sph/ARbDNy0hCL">weixin.qq.com/sph/ARbDNy0hCL</a></div>
+<div class="card note">如实说明：视频只能在微信内播放，浏览器提不到口播和字幕，页面只给了七步的名称——量体温、排台阶、找主战场、看大钱、翻跌幅榜、挑风向标、写观察单，没有给每步的阈值和判断条件。下面每步“看什么”按通用做法 + 你近两天复盘实际用的口径填（指数、量能、半导体龙头、3600/3650 关键位、期指升贴水等），都可以改，不是视频原话。不构成投资建议。</div>
+
+<label>复盘日期 <input type="date" id="d" value="2026-12-01"></label>
+<div class="noprint">
+<button onclick="save()">保存到本机</button>
+<button onclick="loadSaved()">读取已保存</button>
+<button onclick="exportText()">导出复盘文本</button>
+<button onclick="window.print()">打印</button>
+<button onclick="if(confirm('清空今天填的内容？')){document.querySelectorAll('input,textarea,select').forEach(e=>{if(e.id!=='d')e.value=''});calc();}">清空</button>
+</div>
+
+<!-- 1 -->
+<div class="step"><h2>一、量体温 — 大盘今天什么体温</h2>
+<div class="hint">看什么：四大指数涨跌、成交额较昨日增减、上涨/下跌家数。缩量阴跌 ≠ 恐慌盘，放量大跌才是。</div>
+<div class="row">
+<label>沪指点位 <input id="hs" type="number" value="3653" oninput="calc()"></label>
+<label>沪指涨跌幅 % <input id="hsr" type="number" step="0.01" value="-0.58" oninput="calc()"></label>
+<label>深成指涨跌幅 % <input id="szr" type="number" step="0.01" oninput="calc()"></label>
+<label>创业板涨跌幅 % <input id="cyr" type="number" step="0.01" value="-2.88" oninput="calc()"></label>
+<label>科创50涨跌幅 % <input id="kcr" type="number" step="0.01" value="-3.54" oninput="calc()"></label>
+<label>全天成交额（万亿） <input id="vol" type="number" step="0.01" value="1.92" oninput="calc()"></label>
+<label>较昨日成交增减（亿） <input id="vold" type="number" value="-4200" oninput="calc()"></label>
+<label>上涨家数 <input id="up" type="number" oninput="calc()"></label>
+<label>下跌家数 <input id="down" type="number" value="3900" oninput="calc()"></label>
+</div>
+<div class="verdict" id="v1"></div>
+<label>一句话体温 <input id="t1" value="缩量阴跌，回踩第一天，不是恐慌盘"></label>
+</div>
+
+<!-- 2 -->
+<div class="step"><h2>二、排台阶 — 板块梯队谁在上、谁在下</h2>
+<div class="hint">看什么：领涨 / 跟涨 / 掉队三个梯队，涨停数、跌停数、最高连板。</div>
+<label>领涨梯队 <input id="lead" value="稀土永磁、小金属、MLCC"></label>
+<label>跟涨 / 轮动 <input id="follow" value="房地产上午涨停潮，没走成主线"></label>
+<label>掉队梯队 <input id="lag" value="半导体（寒武纪、华海清科领跌），成长线下午跌更深"></label>
+<div class="row">
+<label>涨停数 <input id="zt" type="number"></label>
+<label>跌停数 <input id="dt" type="number"></label>
+<label>最高连板 <input id="lb" placeholder="如 3板，龙头是谁"></label>
+</div>
+</div>
+
+<!-- 3 -->
+<div class="step"><h2>三、找主战场 — 今天的主线是哪条</h2>
+<div class="hint">判断：主线要同时满足领涨 + 持续 + 有龙头扛旗，只涨半天、龙头开板的不算走成主线。</div>
+<label>主线板块 <input id="main" value="暂无明确主线：稀土/小金属接力，房地产未走成主线"></label>
+<label>主线龙头及表现 <input id="mainlead"></label>
+<label>主线走成了吗 <select id="mainok"><option>没走成</option><option>走成了</option><option>待确认</option></select></label>
+</div>
+
+<!-- 4 -->
+<div class="step"><h2>四、看大钱 — 大资金在干什么</h2>
+<div class="hint">看什么：主力资金方向、融资余额、期指基差（升水=多头拥挤、贴水=谨慎）、ETF 净流入。填不出的留空，别编数。</div>
+<label>主力资金方向 <input id="money" placeholder="如 流入稀土/有色，流出半导体"></label>
+<label>期指基差（IF/IC/IH/IM 12月合约） <input id="basis" value="上周五政策日一度升水；今天 IM 跌 1.38% 最深，成长端离场压力最大，基差大概率向贴水回归"></label>
+<label>融资 / ETF 资金 <input id="margin" placeholder="如 融资余额增减、创业板ETF流向"></label>
+</div>
+
+<!-- 5 -->
+<div class="step"><h2>五、翻跌幅榜 — 跌的是什么、慌不慌</h2>
+<div class="hint">看什么：领跌板块和个股、跌停原因（估值杀 / 利空 / 补跌）、跌幅榜是集中还是分散。</div>
+<label>领跌板块 <input id="dropsec" value="半导体"></label>
+<label>领跌龙头及跌幅 <input id="dropstock" value="寒武纪、华海清科跌幅居前"></label>
+<label>下跌性质 <select id="droptype"><option>缩量阴跌</option><option>放量恐慌</option><option>高位兑现</option><option>补跌</option></select></label>
+<label>跌幅榜说明了什么 <input id="dropnote" value="连涨两天后的估值回吐，半导体龙头未止跌"></label>
+</div>
+
+<!-- 6 -->
+<div class="step"><h2>六、挑风向标 — 明天看哪两个信号</h2>
+<div class="hint">只挑 1–2 个最能定方向的：一个指数关键位 + 一个龙头/板块是否止跌。</div>
+<div class="row">
+<label>支撑位 <input id="sup" value="3650（一带）→ 3600（上周五突破口）"></label>
+<label>压力位 <input id="res" value="3674 → 3700"></label>
+</div>
+<label>风向标 1 <input id="sig1" value="半导体龙头是否止跌企稳"></label>
+<label>风向标 2 <input id="sig2" value="沪指 3650 一带能否稳住 + 量能是否继续缩"></label>
+<label>金价（辅助） <input id="gold" value="Au9999 收盘 780 元/克（盘中最低约 769），页面卡片仍是 782，只差 2 元"></label>
+</div>
+
+<!-- 7 -->
+<div class="step"><h2>七、写观察单 — 明天怎么干、怎么对账</h2>
+<div class="hint">写下来才算复盘：预测给区间 + 概率，收盘回来逐项打分，对错都认。</div>
+<label>明日判断（区间+概率） <textarea id="fc">基准 55%：震荡企稳、弱修复，沪指 3600～3680 磨，收盘 -0.3%～+0.6%；走强 25%：收复 3674、摸 3700；走弱 20%：回踩 3600，创业板再跌 ~1.5%。结论：消化日，不是方向日，不追不抄底。</textarea></label>
+<label>观察股 + 触发条件 <textarea id="watch" placeholder="股名：触发价/信号 → 才动手；没触发就不动"></textarea></label>
+<label>操作计划 <select id="plan"><option>不追不抄底，等信号</option><option>回踩分批看</option><option>只看不动</option></select></label>
+<label>次日实际收盘（明天填） <input id="actual" placeholder="如 沪指点位/涨跌幅，创业板涨跌幅"></label>
+<label>对账打分（明天填） <textarea id="score" placeholder="预测对了哪句、错在哪句；信号出现没有"></textarea></label>
+</div>
+
+<div class="card"><div class="note">导出文本</div><div id="out">点“导出复盘文本”生成可复制的复盘。</div></div>
+<div class="note">数据存在本机浏览器（localStorage），换设备会丢，重要复盘点导出保存。今日预填数据来自 2026-12-01 收盘复盘（沪指 3653 -0.58%、创业板 -2.88%、科创50 -3.54%、成交 1.92 万亿）及当日给出的明日判断；金价 780 元/克为当日收盘价。不构成投资建议。</div>
+</div>
+<script>
+function val(id){const e=document.getElementById(id);return e?e.value:''}
+function num(id){const v=parseFloat(val(id));return isNaN(v)?null:v}
+function calc(){
+const hs=num('hsr'), cy=num('cyr'), v=num('vold'), dn=num('down');
+let t=[];
+if(hs!==null) t.push(hs>=0?'沪指收涨':'沪指收跌 '+hs+'%');
+if(cy!==null && cy<-2) t.push('创业板深跌 '+cy+'%，成长线弱');
+if(v!==null) t.push(v<0?'成交缩量 '+Math.abs(v)+' 亿':'成交放量 '+v+' 亿');
+if(dn!==null && dn>3000) t.push('超 '+dn+' 只下跌，普跌');
+document.getElementById('v1').innerHTML = t.length?('体温判断：<span>'+t.join('；')+'。</span>'):'';
+}
+function collect(){
+const f=['hs','hsr','szr','cyr','kcr','vol','vold','up','down','t1','lead','follow','lag','zt','dt','lb','main','mainlead','mainok','money','basis','margin','dropsec','dropstock','droptype','dropnote','sup','res','sig1','sig2','gold','fc','watch','plan','actual','score'];
+let o={date:val('d')}; f.forEach(k=>o[k]=val(k)); return o;
+}
+function save(){ localStorage.setItem('fupan-'+val('d'), JSON.stringify(collect())); alert('已保存到本机（'+val('d')+'）');}
+function loadSaved(){
+const s=localStorage.getItem('fupan-'+val('d')); if(!s){alert('本机没有 '+val('d')+' 的保存记录');return;}
+const o=JSON.parse(s); Object.keys(o).forEach(k=>{const e=document.getElementById(k); if(e) e.value=o[k];}); calc(); alert('已读取');
+}
+function exportText(){
+const o=collect();
+const txt='七步半小时\n'
++'一、量体温：沪指 '+o.hs+'（'+o.hsr+'%），创业板 '+o.cyr+'%，科创50 '+o.kcr+'%，成交 '+o.vol+' 万亿（较昨日 '+(o.vold||'')+' 亿），下跌 '+o.down+' 只。'+o.t1+'\n'
++'二、排台阶：领涨 '+o.lead+'；跟涨 '+o.follow+'；掉队 '+o.lag+'。\n'
++'三、找主战场：'+o.main+'（'+o.mainok+'）龙头：'+o.mainlead+'\n'
++'四、看大钱：'+o.money+'；期指：'+o.basis+'；融资/ETF：'+o.margin+'\n'
++'五、翻跌幅榜：'+o.dropsec+'领跌，'+o.dropstock+'，'+o.droptype+'——'+o.dropnote+'\n'
++'六、挑风向标：支撑 '+o.sup+'，压力 '+o.res+'；信号：1）'+o.sig1+' 2）'+o.sig2+'；金价 '+o.gold+'\n'
++'七、写观察单：'+o.fc+' 观察：'+o.watch+' 操作：'+o.plan+'\n'
++(o.actual?'次日实际：'+o.actual+' 对账：'+o.score+'\n':'')
++'（不构成投资建议）';
+document.getElementById('out').textContent=txt;
+if(navigator.clipboard) navigator.clipboard.writeText(txt).catch(()=>{});
+}
+calc();
+</script>
+</body>
+</html>
